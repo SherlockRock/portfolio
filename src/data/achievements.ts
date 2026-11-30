@@ -9,6 +9,6 @@ export interface Achievement {
 }
 
 export const ACHIEVEMENTS: Achievement[] = [
-  { id: "completionist", title: "Completionist", desc: "Scrolled all the way back to 2006", hint: "Read every patch" },
+  { id: "completionist", title: "Completionist", desc: "Scrolled all the way back to 1999", hint: "Read every patch" },
   { id: "pet", title: "Pet the cats", desc: "Neeko and Sebastian approve", hint: "The support units like attention" },
 ];

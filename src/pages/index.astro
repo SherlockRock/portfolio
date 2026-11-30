@@ -9,7 +9,7 @@ import AchievementTracker from "../components/AchievementTracker.astro";
 import { build } from "../lib/build";
 import cats from "../assets/art/cats.png";
 import r from "../data/resume.json";
-import { PATCHES, LABEL } from "../data/patches";
+import { PATCHES, LABEL, FIRST_YEAR } from "../data/patches";
 
 const photos = import.meta.glob<{ default: ImageMetadata }>("../assets/photos/*.{jpg,jpeg,png,webp}", { eager: true });
 const photo = (file: string) => {
@@ -28,12 +28,12 @@ const githubLogin = r.links
   .find((l) => l.url.includes("github.com"))!
   .url.split("github.com/")[1]
   .replace(/\/.*$/, "");
-const years = [{ id: "top", label: build }, ...PATCHES.map((p) => ({ id: `p${p.v}`, label: `20${p.v}` }))];
+const years = [{ id: "top", label: build }, ...PATCHES.map((p) => ({ id: `p${p.year}`, label: String(p.year) }))];
 ---
 
 <Base
   title={`${r.name} — Patch Notes`}
-  description={`${r.name}, full-stack web developer in ${r.location}. Every patch since 2006, written as game patch notes.`}
+  description={`${r.name}, full-stack web developer in ${r.location}. Every patch since ${FIRST_YEAR}, written as game patch notes.`}
 >
   <div class="banner" aria-hidden="true">
     NERFED: YOUR EYES · light mode is an unsupported game mode
@@ -54,7 +54,7 @@ const years = [{ id: "top", label: build }, ...PATCHES.map((p) => ({ id: `p${p.v
         <p class="byline">
           Full-stack web developer · {r.location}
           <br />
-          Every patch since 2006. Scroll as far back as you like.
+          Every patch since {FIRST_YEAR}. Scroll as far back as you like.
         </p>
       </div>
       <figure class="art" data-achieve-on-click="pet">
@@ -99,12 +99,12 @@ const years = [{ id: "top", label: build }, ...PATCHES.map((p) => ({ id: `p${p.v
     <ContribGraph login={githubLogin} />
 
     {PATCHES.map((p) => (
-      <section class:list={["patch", "reveal", { big: p.big }]} id={`p${p.v}`} aria-labelledby={`t${p.v}`}>
+      <section class:list={["patch", "reveal", { big: p.big }]} id={`p${p.year}`} aria-labelledby={`t${p.year}`}>
         <div class="phead">
           <div class="num">
-            PATCH {p.v} · 20{p.v}
+            PATCH {String(p.year).slice(2)} · {p.year}
           </div>
-          <h2 id={`t${p.v}`}>{p.title}</h2>
+          <h2 id={`t${p.year}`}>{p.title}</h2>
         </div>
         <div class="pbody">
           <ul class="entries">
@@ -142,7 +142,7 @@ const years = [{ id: "top", label: build }, ...PATCHES.map((p) => ({ id: `p${p.v
     ))}
 
     <p class="end" data-achieve-on-view="completionist">
-      — End of patch history · v0.1 shipped 2006 —
+      — End of patch history · v0.1 shipped {FIRST_YEAR} —
     </p>
     <AchievementTracker />
   </main>

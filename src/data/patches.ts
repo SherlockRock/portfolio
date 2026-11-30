@@ -16,8 +16,8 @@ export interface Pic {
 }
 
 export interface Patch {
-  /** Two-digit year, e.g. "26" */
-  v: string;
+  /** Full year, e.g. 2026 */
+  year: number;
   title: string;
   big?: boolean;
   entries: [Tag, string][];
@@ -27,7 +27,7 @@ export interface Patch {
 
 export const PATCHES: Patch[] = [
   {
-    v: "26",
+    year: 2026,
     title: "The Engine Update",
     entries: [
       ["new", "Navigator: a live in-draft assistant for First Pick, backed by a Rust minimax engine"],
@@ -50,7 +50,7 @@ export const PATCHES: Patch[] = [
     ],
   },
   {
-    v: "25",
+    year: 2025,
     title: "Glacier Season",
     entries: [
       ["new", "Support unit acquired: Sebastian (cat)"],
@@ -70,7 +70,7 @@ export const PATCHES: Patch[] = [
     ],
   },
   {
-    v: "24",
+    year: 2024,
     title: "Enterprise Grade",
     entries: [
       ["new", "Launched IPA's capital-project estimation tool"],
@@ -86,7 +86,7 @@ export const PATCHES: Patch[] = [
     ],
   },
   {
-    v: "23",
+    year: 2023,
     title: "Two Rewrites",
     entries: [
       ["new", "Started First Pick (then “Draft Simulator”): a real-time League of Legends draft tool"],
@@ -97,7 +97,7 @@ export const PATCHES: Patch[] = [
     dev: "First Pick: SolidJS, Node, PostgreSQL, Socket.io. The portal is where clients submit project data for IPA's analysts to assess; rebuilt in React + Django with a 4-person team.",
   },
   {
-    v: "21",
+    year: 2021,
     title: "Gainfully Employed",
     entries: [
       ["new", "Graduated UMBC with a B.A. in Computer Science"],
@@ -109,7 +109,7 @@ export const PATCHES: Patch[] = [
     dev: "At IPA, migrated two legacy apps (an estimation tool and a long-form data-collection tool) into a unified React + Django monorepo.",
   },
   {
-    v: "20",
+    year: 2020,
     title: "Maintenance Mode",
     entries: [
       ["new", "Reached Challenger in League of Legends"],
@@ -119,7 +119,7 @@ export const PATCHES: Patch[] = [
     dev: "The pandemic patch. Fewer places to be, more ranked games.",
   },
   {
-    v: "18",
+    year: 2018,
     title: "Summer Job II",
     entries: [
       ["new", "Junior web developer at August Schell"],
@@ -128,7 +128,7 @@ export const PATCHES: Patch[] = [
     dev: "Built Drupal pages with PHP, JavaScript, and CSS; improved input validation and front-end code.",
   },
   {
-    v: "17",
+    year: 2017,
     title: "The Big One",
     big: true,
     entries: [
@@ -144,7 +144,7 @@ export const PATCHES: Patch[] = [
     pics: [{ file: "2017-korea-volleyball.jpg", cap: "Beach volleyball in Korea" }],
   },
   {
-    v: "16",
+    year: 2016,
     title: "Sea Base",
     entries: [
       [
@@ -174,7 +174,7 @@ export const PATCHES: Patch[] = [
     ],
   },
   {
-    v: "15",
+    year: 2015,
     title: "Northern Tier",
     entries: [
       ["new", "High adventure: Northern Tier"],
@@ -183,7 +183,7 @@ export const PATCHES: Patch[] = [
     ],
   },
   {
-    v: "13",
+    year: 2013,
     title: "Philmont",
     entries: [
       ["new", "First high adventure trip: Philmont"],
@@ -192,19 +192,27 @@ export const PATCHES: Patch[] = [
     ],
   },
   {
-    v: "12",
+    year: 2012,
     title: "Rank Up",
     entries: [["new", "Crossed over from Cub Scouts to Boy Scouts"]],
   },
   {
-    v: "06",
+    year: 2006,
+    title: "Tutorial",
+    entries: [["new", "Joined Cub Scouts"]],
+  },
+  {
+    year: 1999,
     title: "Initial Release",
     entries: [
-      ["new", "Joined Cub Scouts"],
+      ["new", "Rourke Smith v0.1 deployed"],
       ["fix", "Known issues: many. See all subsequent patches"],
     ],
   },
 ];
+
+/** The year of the oldest patch (the initial release). */
+export const FIRST_YEAR = PATCHES[PATCHES.length - 1].year;
 
 export const LABEL: Record<Tag, string> = {
   new: "New",
