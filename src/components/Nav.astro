@@ -162,7 +162,6 @@ const pages = [
         localStorage.setItem("theme", theme);
       } catch {}
       sync();
-      window.dispatchEvent(new CustomEvent("themechange"));
       if (roast) say(theme === "light" ? roasts[n++ % roasts.length] : "Good call. Welcome back.");
     });
   }

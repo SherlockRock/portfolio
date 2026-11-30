@@ -3,7 +3,6 @@
  * Achievement toasts, on every page (included from Base). Triggers:
  *  - [data-achieve-on-view="id"]  unlocks when the element scrolls into view
  *  - [data-achieve-on-click="id"] unlocks on click
- *  - "indecisive": 5 theme switches in one visit (Nav dispatches "themechange")
  * Unlocked ids are kept in localStorage, so each one only ever toasts once.
  * Any [data-ach-slot="id"] on the page (the tracker) gets .got when that id is unlocked.
  */
@@ -98,12 +97,6 @@ import { ACHIEVEMENTS } from "../data/achievements";
   document.addEventListener("click", (e) => {
     const el = (e.target as Element).closest<HTMLElement>("[data-achieve-on-click]");
     if (el) unlock(el.dataset.achieveOnClick!);
-  });
-
-  // Theme switches
-  let switches = 0;
-  window.addEventListener("themechange", () => {
-    if (++switches >= 5) unlock("indecisive");
   });
 
   paintSlots();
