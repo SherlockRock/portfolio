@@ -197,11 +197,6 @@ export const PATCHES: Patch[] = [
     entries: [["new", "Crossed over from Cub Scouts to Boy Scouts"]],
   },
   {
-    year: 2006,
-    title: "Tutorial",
-    entries: [["new", "Joined Cub Scouts"]],
-  },
-  {
     year: 1999,
     title: "Initial Release",
     entries: [
