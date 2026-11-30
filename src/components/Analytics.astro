@@ -29,6 +29,8 @@
   if (key && !me) {
     import("posthog-js").then(({ default: posthog }) => {
       posthog.init(key, { api_host: host, cookieless_mode: "always" });
+      // Tag every event, so the portfolio is easy to filter if it shares a PostHog project with another app.
+      posthog.register({ site: "portfolio" });
 
       document.addEventListener("click", (e) => {
         const a = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
