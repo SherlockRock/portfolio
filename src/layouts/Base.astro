@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import Achievements from "../components/Achievements.astro";
+import Analytics from "../components/Analytics.astro";
 
 interface Props {
   title: string;
@@ -50,5 +51,6 @@ const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, "$1"), Astro.site
     </a>
     <slot />
     <Achievements />
+    <Analytics />
   </body>
 </html>

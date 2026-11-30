@@ -41,6 +41,9 @@ Railway (Railpack) detects the static Astro build and serves `dist/`; every push
 
 - Variables: `NODE_VERSION=22`, and optionally `GITHUB_TOKEN` (fine-grained, public read-only) for the
   Year stats graph. Without the token the graph is left out and the build still succeeds.
+- Analytics: set `PUBLIC_POSTHOG_KEY` (and `PUBLIC_POSTHOG_HOST` for the EU cloud) to turn on cookieless
+  PostHog. Unset means no tracking. Visit `?notrack` once per browser to exclude yourself; tag application
+  links with `?utm_source=<company>`.
 - Leave Root Directory empty.
 - The public URL is set as `site` in `astro.config.mjs` (canonical and `og:url` tags).
 
