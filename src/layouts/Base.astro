@@ -23,6 +23,13 @@ const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, "$1"), Astro.site
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Rourke Smith" />
+    <!-- Link-preview card (LinkedIn, Discord, Slack, ...). public/og.png, 1200x630. -->
+    <meta property="og:image" content={new URL("/og.png", Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Rourke Smith, full-stack web developer: Patch Notes" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#0b0a12" />
     <link rel="icon" type="image/png" href="/favicon.png" />
