@@ -40,7 +40,7 @@ Public wording rule: IPA metrics stay softened ("dozens of enterprise clients, i
 Railway (Railpack) detects the static Astro build and serves `dist/`; every push to `main` deploys.
 
 - Variables: `NODE_VERSION=22`, and optionally `GITHUB_TOKEN` (fine-grained, public read-only) for the
-  Season stats graph. Without the token the graph is left out and the build still succeeds.
+  Year stats graph. Without the token the graph is left out and the build still succeeds.
 - Leave Root Directory empty.
 - The public URL is set as `site` in `astro.config.mjs` (canonical and `og:url` tags).
 

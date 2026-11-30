@@ -1,8 +1,7 @@
 ---
 /**
- * "Season stats": the last year of public GitHub contributions, drawn in the site's pink → blue
- * (each week's column takes its slice of the gradient, like the year rail). Data is fetched at
- * build time; if it isn't available the panel isn't rendered at all.
+ * "Year stats": the last year of public GitHub contributions, in one color (blue) so shade only
+ * means intensity. Data is fetched at build time; if it isn't available the panel isn't rendered.
  */
 import { getContributions } from "../lib/github";
 
@@ -27,7 +26,7 @@ const months = data
 {data && (
   <section class="stats" aria-labelledby="stats-title">
     <div class="stats-head">
-      <h2 id="stats-title">Season stats</h2>
+      <h2 id="stats-title">Year stats</h2>
       <a class="src" href={`https://github.com/${login}`}>
         github.com/{login}
       </a>
@@ -35,7 +34,7 @@ const months = data
 
     <dl class="nums">
       <div>
-        <dt>Contributions this season</dt>
+        <dt>Contributions in the past year</dt>
         <dd>{n(data.total)}</dd>
       </div>
       <div>
@@ -74,7 +73,7 @@ const months = data
           w.map((d) => (
             <span
               class={`l${d.level}`}
-              style={`--t: ${Math.round((wi / (data.weeks.length - 1)) * 100)}%; grid-column: ${wi + 1}; grid-row: ${new Date(`${d.date}T00:00:00Z`).getUTCDay() + 1}`}
+              style={`grid-column: ${wi + 1}; grid-row: ${new Date(`${d.date}T00:00:00Z`).getUTCDay() + 1}`}
               title={`${d.count} contribution${d.count === 1 ? "" : "s"} on ${fmt(d.date, { month: "short", day: "numeric", year: "numeric" })}`}
             />
           )),
@@ -163,7 +162,7 @@ const months = data
     color: var(--muted);
   }
 
-  /* One column per week; each week takes its slice of the pink → blue gradient (--t). */
+  /* One column per week. Levels are shades of one color, so darker only ever means more. */
   .graph {
     --gap: 3px;
     overflow-x: auto;
@@ -191,7 +190,7 @@ const months = data
   }
   .cells span,
   .legend span {
-    --c: color-mix(in srgb, var(--blue) var(--t, 50%), var(--pink));
+    --c: var(--blue);
     aspect-ratio: 1;
     border-radius: 2px;
     background: color-mix(in srgb, var(--ink) 7%, transparent);
