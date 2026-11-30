@@ -52,9 +52,9 @@
       "name": "First Pick",
       "link": { "label": "firstpick.lol", "url": "https://firstpick.lol" },
       "dates": "2023 – Present",
-      "stack": "TypeScript, SolidJS, TanStack Query, Node.js/Express, Socket.io, PostgreSQL, Rust (napi-rs)",
+      "stack": "TypeScript, SolidJS, TanStack Query, Node.js/Express, Socket.io, PostgreSQL",
       "bullets": [
-        "Built a League of Legends draft-planning platform with real-time draft rooms and a Rust-backed draft assistant.",
+        "Built a League of Legends draft-planning platform where teams plan drafts together in real-time draft rooms.",
         "Engineered **real-time collaboration** for a shared canvas: live presence and cursors, recovery after reconnects, and server-side handling so simultaneous edits by different users don't overwrite each other.",
         "Built with an **AI-assisted workflow** (Claude Code, Codex, T3 Code on a self-hosted server): I write the specs and plans, run agents in parallel, and gate every change on review and tests."
       ]

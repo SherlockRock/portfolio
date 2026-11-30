@@ -28,18 +28,20 @@ export interface Patch {
 export const PATCHES: Patch[] = [
   {
     year: 2026,
-    title: "The Engine Update",
+    title: "Duo Queue",
     entries: [
-      ["new", "Navigator: a live in-draft assistant for First Pick, backed by a Rust minimax engine"],
       [
         "new",
         "Second support unit acquired: Neeko (cat), named after the champion. Prepare for trouble, and make it double!",
       ],
       ["buff", "Window surveillance coverage +100%"],
-      ["buff", "Delegation +50. The engine is Rust. The Rust is mostly Claude's. Tested and verified by yours truly"],
-      ["nerf", "Sleep. Search depth went up; bedtime went down"],
+      [
+        "buff",
+        "Delegation +50. Agents write a lot of First Pick's code; none of it merges until I've reviewed and tested it",
+      ],
+      ["nerf", "Sleep. Merge queue went up; bedtime went down"],
     ],
-    dev: "Built with Claude Code, Codex and T3 Code running on my home server: I plan, agents implement, and nothing merges without review and passing tests. Currently a user base of one (me).",
+    dev: "First Pick is built with Claude Code, Codex and T3 Code running on my home server: I plan, agents implement, and nothing merges without review and passing tests. Currently a user base of one (me).",
     pics: [
       { file: "2026-neeko.jpg", cap: "Neeko, desk inspector", shape: "square" },
       {
