@@ -1,6 +1,9 @@
 // Builds the one-page resume from src/data/resume.json, in two versions:
 //   public/rourke-smith-software-engineer.pdf   no phone; the site's download, committed
 //   out/Rourke_Smith_Resume.{docx,pdf}           with phone; for applications, never committed
+// The PDF links to the portfolio with ?utm_source=..., so PostHog shows where a visit came from:
+//   "resume-pdf" for the public download, "resume" for the applications version, or a company:
+//   `pnpm resume acme` builds out/Rourke_Smith_Resume_acme.{docx,pdf} tagged utm_source=acme.
 // The phone number is never stored in the repo: it comes from RESUME_PHONE, read from the
 // environment or from an untracked .env file (see .env.example). Without it, only the public
 // version is built.
@@ -27,6 +30,17 @@ try {
   process.loadEnvFile(path.join(root, ".env"));
 } catch {}
 const phone = process.env.RESUME_PHONE?.trim() || "";
+
+const company = (process.argv[2] || "").trim().toLowerCase();
+if (company && !/^[a-z0-9][a-z0-9-]*$/.test(company)) {
+  console.error(`Company tag "${company}" should be lowercase letters, digits and dashes, e.g. booz-allen`);
+  process.exit(1);
+}
+const tagged = (url, source) => {
+  const u = new URL(url);
+  u.searchParams.set("utm_source", source);
+  return u.href;
+};
 
 const FONT = "Calibri";
 const INK = "222222";
@@ -79,7 +93,7 @@ const entries = (list, { headerLeft }) =>
 
 const titleOrg = (e) => [run(e.title, { bold: true }), run("  —  " + e.org)];
 
-const makeDoc = (phone) =>
+const makeDoc = (phone, source) =>
   new Document({
     creator: data.name,
     title: `${data.name} — Resume`,
@@ -124,7 +138,10 @@ const makeDoc = (phone) =>
           new Paragraph({
             alignment: AlignmentType.CENTER,
             spacing: { after: 60 },
-            children: joinRuns(data.links.map((l) => link(l.label, l.url))),
+            children: joinRuns([
+              link(data.portfolio.label, tagged(data.portfolio.url, source)),
+              ...data.links.map((l) => link(l.label, l.url)),
+            ]),
           }),
           plain(rich(data.summary), { spacing: { before: 60, after: 40 } }),
 
@@ -164,9 +181,9 @@ const soffice = onWsl ? winSoffice : "soffice";
 const toArg = (p) => (onWsl ? execFileSync("wslpath", ["-w", p]).toString().trim() : p);
 
 // Writes <name>.docx and <name>.pdf into out/ and checks the PDF is exactly one page.
-async function build(name, phone) {
+async function build(name, phone, source) {
   const docxPath = path.join(outDir, `${name}.docx`);
-  fs.writeFileSync(docxPath, await Packer.toBuffer(makeDoc(phone)));
+  fs.writeFileSync(docxPath, await Packer.toBuffer(makeDoc(phone, source)));
   execFileSync(soffice, ["--headless", "--convert-to", "pdf", "--outdir", toArg(outDir), toArg(docxPath)], {
     stdio: "ignore",
   });
@@ -181,13 +198,18 @@ async function build(name, phone) {
 
 // Public version: no phone. This is the one that ships with the site.
 const pdfPublic = path.join(root, "public", "rourke-smith-software-engineer.pdf");
-fs.copyFileSync(await build("Rourke_Smith_Resume_public", ""), pdfPublic);
+fs.copyFileSync(await build("Rourke_Smith_Resume_public", "", "resume-pdf"), pdfPublic);
 console.log("public:      ", path.relative(root, pdfPublic), "(no phone, 1 page)");
 
 // Applications version: with phone, stays in out/ (gitignored).
 if (phone) {
-  const pdf = await build("Rourke_Smith_Resume", phone);
-  console.log("applications:", path.relative(root, pdf), "+ .docx (with phone, 1 page, not committed)");
+  const name = company ? `Rourke_Smith_Resume_${company}` : "Rourke_Smith_Resume";
+  const pdf = await build(name, phone, company || "resume");
+  console.log(
+    "applications:",
+    path.relative(root, pdf),
+    `+ .docx (with phone, 1 page, not committed; portfolio link tagged utm_source=${company || "resume"})`,
+  );
 } else {
   console.log("applications: skipped; set RESUME_PHONE in .env to build the version with your phone number");
 }

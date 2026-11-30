@@ -9,6 +9,7 @@
     { "label": "github.com/SherlockRock", "url": "https://github.com/SherlockRock" },
     { "label": "firstpick.lol", "url": "https://firstpick.lol" }
   ],
+  "portfolio": { "label": "Portfolio", "url": "https://portfolio-production-ca909c28.up.railway.app/" },
   "summary": "Full-stack developer with 5 years building React and Django applications for enterprise clients, including Fortune 500 companies, plus a real-time collaborative drafting platform built with AI coding agents.",
   "experience": [
     {
