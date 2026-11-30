@@ -1,0 +1,185 @@
+---
+/**
+ * Achievement toasts, on every page (included from Base). Triggers:
+ *  - [data-achieve-on-view="id"]  unlocks when the element scrolls into view
+ *  - [data-achieve-on-click="id"] unlocks on click
+ *  - "indecisive": 5 theme switches in one visit (Nav dispatches "themechange")
+ * Unlocked ids are kept in localStorage, so each one only ever toasts once.
+ * Any [data-ach-slot="id"] on the page (the tracker) gets .got when that id is unlocked.
+ */
+import { ACHIEVEMENTS } from "../data/achievements";
+---
+
+<div class="ach" role="status" aria-live="polite" data-ach-toast>
+  <span class="ach-icon" aria-hidden="true">
+    ★
+  </span>
+  <span class="ach-text">
+    <span class="ach-kicker">Achievement unlocked</span>
+    <span class="ach-title" data-ach-title></span>
+    <span class="ach-desc" data-ach-desc></span>
+  </span>
+</div>
+
+<script is:inline type="application/json" id="ach-data" set:html={JSON.stringify(ACHIEVEMENTS)} />
+<script>
+  type A = { id: string; title: string; desc: string };
+  const list: A[] = JSON.parse(document.getElementById("ach-data")!.textContent!);
+  const KEY = "achievements";
+
+  const read = (): string[] => {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    } catch {
+      return [];
+    }
+  };
+  let got = new Set(read());
+
+  const paintSlots = () => {
+    document.querySelectorAll<HTMLElement>("[data-ach-slot]").forEach((s) => {
+      const a = list.find((x) => x.id === s.dataset.achSlot);
+      const on = got.has(s.dataset.achSlot!);
+      s.classList.toggle("got", on);
+      if (a) s.title = on ? `${a.title}: ${a.desc}` : `Locked: ${s.dataset.hint ?? "???"}`;
+    });
+    document
+      .querySelectorAll<HTMLElement>("[data-ach-count]")
+      .forEach((c) => (c.textContent = String(list.filter((a) => got.has(a.id)).length)));
+  };
+
+  // Toasts queue so two unlocks in a row don't overwrite each other.
+  const toast = document.querySelector<HTMLElement>("[data-ach-toast]")!;
+  const queue: A[] = [];
+  let showing = false;
+  const next = () => {
+    const a = queue.shift();
+    if (!a) {
+      showing = false;
+      return;
+    }
+    showing = true;
+    toast.querySelector("[data-ach-title]")!.textContent = a.title;
+    toast.querySelector("[data-ach-desc]")!.textContent = a.desc;
+    toast.classList.add("show");
+    setTimeout(() => {
+      toast.classList.remove("show");
+      setTimeout(next, 400);
+    }, 3800);
+  };
+
+  const unlock = (id: string) => {
+    got = new Set(read()); // another tab may have unlocked something
+    if (got.has(id)) return;
+    const a = list.find((x) => x.id === id);
+    if (!a) return;
+    got.add(id);
+    try {
+      localStorage.setItem(KEY, JSON.stringify([...got]));
+    } catch {}
+    paintSlots();
+    queue.push(a);
+    if (!showing) next();
+  };
+
+  // Scroll into view
+  const seen = new IntersectionObserver(
+    (es) =>
+      es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        unlock((e.target as HTMLElement).dataset.achieveOnView!);
+        seen.unobserve(e.target);
+      }),
+    { threshold: 0.6 },
+  );
+  document.querySelectorAll<HTMLElement>("[data-achieve-on-view]").forEach((el) => seen.observe(el));
+
+  // Click
+  document.addEventListener("click", (e) => {
+    const el = (e.target as Element).closest<HTMLElement>("[data-achieve-on-click]");
+    if (el) unlock(el.dataset.achieveOnClick!);
+  });
+
+  // Theme switches
+  let switches = 0;
+  window.addEventListener("themechange", () => {
+    if (++switches >= 5) unlock("indecisive");
+  });
+
+  paintSlots();
+</script>
+
+<style>
+  .ach {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: min(340px, calc(100% - 32px));
+    padding: 10px 16px 10px 12px;
+    background:
+      linear-gradient(var(--panel), var(--panel)) padding-box,
+      linear-gradient(135deg, var(--pink), var(--blue)) border-box;
+    border: 1px solid transparent;
+    box-shadow:
+      0 10px 30px rgba(0, 0, 0, 0.35),
+      0 0 24px color-mix(in srgb, var(--pink) 25%, transparent);
+    transform: translateY(20px);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.3s,
+      transform 0.3s;
+  }
+  .ach.show {
+    opacity: 1;
+    transform: none;
+  }
+  .ach-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    transform: skewX(-12deg);
+    color: #fff;
+    font-size: 20px;
+    background: linear-gradient(135deg, var(--pink), var(--blue));
+  }
+  .ach-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .ach-kicker {
+    font:
+      600 11px/1.3 "Barlow Condensed",
+      sans-serif;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--pink);
+  }
+  .ach-title {
+    font:
+      italic 800 19px/1.1 "Barlow Condensed",
+      sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .ach-desc {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  /* On phones, sit above the theme roast toast instead of on top of it. */
+  @media (max-width: 640px) {
+    .ach {
+      right: 16px;
+      left: 16px;
+      bottom: 76px;
+      max-width: none;
+    }
+  }
+</style>

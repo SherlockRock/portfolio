@@ -1,0 +1,77 @@
+---
+/** The "Achievements 2 / 5" row at the end of the patch notes. Filled in by Achievements.astro. */
+import { ACHIEVEMENTS } from "../data/achievements";
+---
+
+<div class="tracker">
+  <span class="label">
+    Achievements <span data-ach-count>0</span> / {ACHIEVEMENTS.length}
+  </span>
+  <span class="slots">
+    {ACHIEVEMENTS.map((a) => (
+      <span class="slot" data-ach-slot={a.id} data-hint={a.hint} title={`Locked: ${a.hint}`}>
+        <i aria-hidden="true" />
+        <span class="sr">{a.title}</span>
+      </span>
+    ))}
+  </span>
+</div>
+
+<style>
+  .tracker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .label {
+    font:
+      600 13px "Barlow Condensed",
+      sans-serif;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .slots {
+    display: flex;
+    gap: 6px;
+  }
+  .slot {
+    width: 26px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    transform: skewX(-12deg);
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--muted);
+    cursor: help;
+  }
+  .slot i {
+    font-style: normal;
+    font-size: 12px;
+    transform: skewX(12deg);
+  }
+  .slot i::before {
+    content: "?";
+    font-weight: 700;
+  }
+  .slot.got {
+    border-color: transparent;
+    color: #fff;
+    background: linear-gradient(135deg, var(--pink), var(--blue));
+  }
+  .slot.got i::before {
+    content: "★";
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

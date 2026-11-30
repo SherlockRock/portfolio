@@ -1,0 +1,45 @@
+---
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+---
+
+<Base title="Patch not found — Rourke Smith" description="This page doesn't exist.">
+  <Nav page="other" />
+  <main id="main" class="nf">
+    <p class="kicker">ERROR 404 · PATCH NOT FOUND</p>
+    <h1>
+      This page was
+      <br />
+      removed in a patch
+    </h1>
+    <p>
+      Or it never shipped. Either way: <a href="/">patch notes</a> or <a href="/resume">resume</a>.
+    </p>
+  </main>
+</Base>
+
+<style>
+  .nf {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 80px 20px;
+  }
+  .kicker {
+    color: var(--pink);
+    font:
+      600 15px "Barlow Condensed",
+      sans-serif;
+    letter-spacing: 0.2em;
+    margin: 0;
+  }
+  h1 {
+    font:
+      italic 800 clamp(44px, 9vw, 80px)/0.9 "Barlow Condensed",
+      sans-serif;
+    text-transform: uppercase;
+    margin: 8px 0 20px;
+  }
+  a {
+    color: var(--pink);
+  }
+</style>

@@ -1,0 +1,528 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import ScrollStrip from "../components/ScrollStrip.astro";
+import ContribGraph from "../components/ContribGraph.astro";
+import AchievementTracker from "../components/AchievementTracker.astro";
+import { build } from "../lib/build";
+import cats from "../assets/art/cats.png";
+import r from "../data/resume.json";
+import { PATCHES, LABEL } from "../data/patches";
+
+const photos = import.meta.glob<{ default: ImageMetadata }>("../assets/photos/*.{jpg,jpeg,png,webp}", { eager: true });
+const photo = (file: string) => {
+  const mod = photos[`../assets/photos/${file}`];
+  if (!mod) throw new Error(`patches.ts references missing photo: ${file}`);
+  return mod.default;
+};
+const sizes = {
+  tall: "240px",
+  square: "300px",
+  contain: "(max-width: 640px) 100vw, 300px",
+  default: "(max-width: 640px) 100vw, 520px",
+};
+
+const githubLogin = r.links
+  .find((l) => l.url.includes("github.com"))!
+  .url.split("github.com/")[1]
+  .replace(/\/.*$/, "");
+const years = [{ id: "top", label: build }, ...PATCHES.map((p) => ({ id: `p${p.v}`, label: `20${p.v}` }))];
+---
+
+<Base
+  title={`${r.name} — Patch Notes`}
+  description={`${r.name}, full-stack web developer in ${r.location}. Every patch since 2006, written as game patch notes.`}
+>
+  <div class="banner" aria-hidden="true">
+    NERFED: YOUR EYES · light mode is an unsupported game mode
+  </div>
+  <Nav page="home">
+    <ScrollStrip items={years} label="Jump to a year" />
+  </Nav>
+
+  <header class="hero band" id="top">
+    <div class="hero-in">
+      <div>
+        <div class="kicker">PATCH {build} · CURRENT BUILD</div>
+        <h1>
+          Rourke Smith
+          <br />
+          <span class="grad-text">Patch Notes</span>
+        </h1>
+        <p class="byline">
+          Full-stack web developer · {r.location}
+          <br />
+          Every patch since 2006. Scroll as far back as you like.
+        </p>
+      </div>
+      <figure class="art" data-achieve-on-click="pet">
+        <Image
+          class="hero-art"
+          src={cats}
+          alt="Illustration of my cats, Neeko and Sebastian, sitting in front of a pink moon"
+          title="Neeko (left) and Sebastian (right), the support units"
+          widths={[200, 400, 600]}
+          sizes="(max-width: 640px) 107px, 200px"
+          loading="eager"
+        />
+        <figcaption>
+          Art by{" "}
+          <a href="https://www.instagram.com/mallipuv/" rel="noopener">
+            @mallipuv
+          </a>
+        </figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="tldr">
+      <b>TL;DR:</b> Five years of shipping React + Django for enterprise clients, including Fortune 500 companies.
+      Building a real-time draft tool on the side. Open to hybrid or remote full-stack roles. <b>Recruiters:</b>{" "}
+      <a href="/resume">the serious resume is here</a>.
+    </div>
+    <div class="grid2">
+      <div class="box">
+        <h2>Coming next patch</h2>
+        <p>
+          Hopefully a full-stack team that ships React, cares about the craft, and doesn't mind a dev who yaps about
+          League of Legends unironically.
+        </p>
+      </div>
+      <div class="box">
+        <h2>Known issues</h2>
+        <p>Will explain draft theory if prompted. Also if unprompted.</p>
+      </div>
+    </div>
+    <ContribGraph login={githubLogin} />
+
+    {PATCHES.map((p) => (
+      <section class:list={["patch", "reveal", { big: p.big }]} id={`p${p.v}`} aria-labelledby={`t${p.v}`}>
+        <div class="phead">
+          <div class="num">
+            PATCH {p.v} · 20{p.v}
+          </div>
+          <h2 id={`t${p.v}`}>{p.title}</h2>
+        </div>
+        <div class="pbody">
+          <ul class="entries">
+            {p.entries.map(([tag, text]) => (
+              <li class:list={["entry", tag]}>
+                <span class:list={["t", tag]}>{LABEL[tag]}</span>
+                <span>{text}</span>
+              </li>
+            ))}
+          </ul>
+          {p.dev && (
+            <p class="dev">
+              <b>DEV NOTE</b>
+              {p.dev}
+            </p>
+          )}
+          {p.pics && (
+            <div class="photos">
+              {p.pics.map((f) => (
+                <figure class:list={["pic", f.fit, f.shape]}>
+                  <Image
+                    src={photo(f.file)}
+                    alt={f.cap}
+                    widths={[320, 640, 1040]}
+                    sizes={sizes[f.shape ?? f.fit ?? "default"]}
+                    loading="lazy"
+                  />
+                  <figcaption>{f.cap}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    ))}
+
+    <p class="end" data-achieve-on-view="completionist">
+      — End of patch history · v0.1 shipped 2006 —
+    </p>
+    <AchievementTracker />
+  </main>
+</Base>
+
+<style>
+  /* .band (global.css) supplies the glow background and dot grid. */
+  /* The art is sized from the headline so its top lines up with the kicker and its credit
+     lines up with the byline. Text column ≈ kicker + two h1 lines (2 × 0.88 × --h1) + a
+     two-line byline; art column = image + caption. The 48px was tuned by measuring. */
+  .hero {
+    --h1: clamp(48px, 10vw, 96px);
+    display: flex;
+    align-items: flex-end;
+    padding: 40px 20px;
+  }
+  .hero .kicker {
+    line-height: 18px;
+  }
+  /* Dot grid on the patch headers, same recipe as the hero band. */
+  .phead::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .hero-in {
+    position: relative;
+    z-index: 1;
+    max-width: 1000px;
+    margin: 0 auto;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .art {
+    flex: none;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  /* Click the cats: a little hop (and the "Pet the cats" achievement). */
+  .hero-art {
+    cursor: pointer;
+    transform-origin: 50% 80%;
+  }
+  .art.hop .hero-art {
+    animation: hop 0.4s ease-out;
+  }
+  @keyframes hop {
+    40% {
+      transform: translateY(-10px) scale(1.03);
+    }
+  }
+  .hero-art {
+    display: block;
+    height: calc(48px + 1.76 * var(--h1));
+    width: auto;
+    filter: drop-shadow(0 10px 30px color-mix(in srgb, var(--pink) 35%, transparent));
+  }
+  .art figcaption {
+    font:
+      600 12px/14px "Barlow Condensed",
+      sans-serif;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .art figcaption a {
+    color: var(--pink);
+    text-decoration: none;
+  }
+  .art figcaption a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  h1 {
+    font:
+      italic 800 var(--h1) / 0.88 "Barlow Condensed",
+      sans-serif;
+    margin: 6px 0 12px;
+    text-transform: uppercase;
+  }
+  /* Always two lines (explicit <br>) above phone width, so the art height math holds at every size. */
+  .byline {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 22px;
+    margin: 0;
+  }
+
+  main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 28px 20px 120px;
+  }
+  .tldr {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--pink);
+    padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .tldr b {
+    color: var(--pink);
+  }
+  .tldr a {
+    color: var(--ink);
+    text-decoration-color: var(--pink);
+    text-underline-offset: 3px;
+    font-weight: 600;
+  }
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+  .box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 14px 16px;
+  }
+  .box h2 {
+    margin: 0 0 6px;
+    font:
+      800 18px "Barlow Condensed",
+      sans-serif;
+    text-transform: uppercase;
+    color: var(--blue);
+    letter-spacing: 0.04em;
+  }
+  .box p {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .patch {
+    margin-top: 56px;
+    scroll-margin-top: 110px;
+  }
+  .phead {
+    position: relative;
+    overflow: hidden;
+    padding: 22px 22px 18px;
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(70% 140% at 100% 0%, color-mix(in srgb, var(--blue) 28%, transparent), transparent 70%),
+      radial-gradient(60% 140% at 0% 100%, color-mix(in srgb, var(--pink) 24%, transparent), transparent 70%),
+      var(--panel2);
+  }
+  .num {
+    font:
+      600 14px "Barlow Condensed",
+      sans-serif;
+    letter-spacing: 0.2em;
+    color: var(--pink);
+  }
+  .phead h2 {
+    margin: 2px 0 0;
+    font:
+      italic 800 44px/0.95 "Barlow Condensed",
+      sans-serif;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 1;
+  }
+  .patch.big .phead {
+    padding: 44px 26px 30px;
+  }
+  .patch.big .phead h2 {
+    font-size: clamp(56px, 9vw, 84px);
+  }
+  .pbody {
+    border: 1px solid var(--line);
+    border-top: 0;
+    background: var(--panel);
+    padding: 6px 22px 18px;
+  }
+
+  .entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: baseline;
+  }
+  .entry:last-child {
+    border-bottom: 0;
+  }
+  .t {
+    font:
+      700 11px Inter,
+      sans-serif;
+    letter-spacing: 0.08em;
+    padding: 2px 0;
+    text-align: center;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .t.new {
+    color: var(--new);
+    background: color-mix(in srgb, var(--new) 15%, transparent);
+  }
+  .t.buff {
+    color: var(--buff);
+    background: color-mix(in srgb, var(--buff) 15%, transparent);
+  }
+  .t.nerf {
+    color: var(--nerf);
+    background: color-mix(in srgb, var(--nerf) 15%, transparent);
+  }
+  .t.fix {
+    color: var(--fix);
+    background: color-mix(in srgb, var(--fix) 15%, transparent);
+  }
+  .t.honor {
+    color: #fff;
+    background: linear-gradient(90deg, var(--pink), var(--blue));
+  }
+  .entry.honor span:last-child {
+    font-weight: 500;
+  }
+
+  .dev {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    background: var(--panel2);
+    border-left: 3px solid var(--blue);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .dev b {
+    color: var(--ink);
+    font:
+      800 14px "Barlow Condensed",
+      sans-serif;
+    letter-spacing: 0.1em;
+    margin-right: 6px;
+  }
+
+  .photos {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .pic {
+    flex: 1 1 260px;
+    max-width: 520px;
+    margin: 0;
+    border: 1px solid var(--line);
+    background: var(--panel2);
+  }
+  .pic img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .pic.contain {
+    flex-basis: 200px;
+    max-width: 300px;
+  }
+  .pic.contain img {
+    object-fit: contain;
+    background: #fff;
+  }
+  .pic.tall {
+    flex: 0 1 240px;
+  }
+  .pic.tall img {
+    aspect-ratio: 3 / 4;
+  }
+  .pic.square {
+    flex: 0 1 300px;
+  }
+  .pic.square img {
+    aspect-ratio: 1;
+  }
+  figcaption {
+    padding: 6px 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .end {
+    text-align: center;
+    margin: 64px 0 0;
+    color: var(--muted);
+    font:
+      600 16px "Barlow Condensed",
+      sans-serif;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* Fade-in only when JS is on, so content never stays hidden. */
+  :global(.js) .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.5s,
+      transform 0.5s;
+  }
+  :global(.js) .reveal.in {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (max-width: 640px) {
+    .grid2 {
+      grid-template-columns: 1fr;
+    }
+    .entry {
+      grid-template-columns: 60px 1fr;
+    }
+    .phead h2 {
+      font-size: 36px;
+    }
+    .hero {
+      padding: 28px 20px;
+    }
+    /* Text wraps a lot on phones, so pin the art to the top of the kicker instead. */
+    .hero-in {
+      align-items: flex-start;
+    }
+    .hero-art {
+      height: 150px;
+    }
+    .pic,
+    .pic.tall,
+    .pic.square,
+    .pic.contain {
+      flex: 1 1 100%;
+      max-width: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .reveal {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  const reveal = new IntersectionObserver(
+    (es) =>
+      es.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          reveal.unobserve(e.target);
+        }
+      }),
+    { threshold: 0.1 },
+  );
+  document.querySelectorAll(".reveal").forEach((el) => reveal.observe(el));
+
+  // Pet the cats: replay the hop on every click.
+  const art = document.querySelector<HTMLElement>(".art")!;
+  art.addEventListener("click", () => {
+    art.classList.remove("hop");
+    void art.offsetWidth; // restart the animation
+    art.classList.add("hop");
+  });
+  art.addEventListener("animationend", () => art.classList.remove("hop"));
+</script>

@@ -1,0 +1,146 @@
+---
+/**
+ * The row of jump links under the nav (years on the patch notes, sections on the resume).
+ * The link for whatever you're reading is underlined with its own slice of the pink → blue rail.
+ * The first item should point at "top" (the hero); the rest at section ids, in page order.
+ */
+interface Props {
+  items: { id: string; label: string }[];
+  label: string;
+}
+const { items, label } = Astro.props;
+const pct = (x: number) => `${Math.round((x / items.length) * 100)}%`;
+---
+
+<div class="strip" data-strip aria-label={label}>
+  {items.map((it, i) => (
+    <a href={`#${it.id}`} data-y={it.id} class:list={[{ on: i === 0 }]} style={`--a: ${pct(i)}; --b: ${pct(i + 1)}`}>
+      {it.label}
+    </a>
+  ))}
+</div>
+
+<style>
+  .strip {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    padding: 0 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+    scrollbar-width: none;
+  }
+  .strip a {
+    position: relative;
+    font:
+      600 13px "Barlow Condensed",
+      sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 4px 10px 8px;
+    white-space: nowrap;
+  }
+  .strip a:hover {
+    color: var(--ink);
+  }
+  .strip a.on {
+    --from: color-mix(in srgb, var(--blue) var(--a), var(--pink));
+    --to: color-mix(in srgb, var(--blue) var(--b), var(--pink));
+    color: var(--ink);
+  }
+  .strip a.on::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 0;
+    height: 2px;
+    z-index: 1;
+    background: linear-gradient(90deg, var(--from), var(--to));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--from) 70%, transparent);
+  }
+</style>
+
+<script>
+  // Highlight the link for the section you're reading.
+  //  - Normally a section becomes active when its top crosses a line 45% down the viewport.
+  //  - Sections near the end can't scroll that far, so they share the last stretch of scroll
+  //    evenly, and the final one is active at the very bottom.
+  //  - Clicking a link keeps it active until you scroll yourself, even if the page can't
+  //    scroll far enough to bring that section up to the line.
+  const strip = document.querySelector<HTMLElement>("[data-strip]");
+  if (strip) {
+    const links = [...strip.querySelectorAll<HTMLAnchorElement>("a")];
+    const sections = links
+      .slice(1)
+      .map((a) => document.getElementById(a.dataset.y!))
+      .filter((el): el is HTMLElement => !!el);
+    let active = "";
+    let pinned: string | null = null;
+
+    // Scroll position at which each section becomes active.
+    const thresholds = () => {
+      const vh = window.innerHeight;
+      const max = document.documentElement.scrollHeight - vh;
+      const natural = sections.map((s) => s.getBoundingClientRect().top + window.scrollY - vh * 0.45);
+      const k = natural.findIndex((t) => t > max - 1); // first section that can't reach the line
+      if (k === -1) return natural;
+      const start = k === 0 ? 0 : Math.min(natural[k - 1], max);
+      const m = natural.length - k;
+      return natural.map((t, i) => (i < k ? t : start + ((max - start) * (i - k + 1)) / m));
+    };
+
+    const update = () => {
+      let id = "top";
+      if (pinned) id = pinned;
+      else {
+        const y = window.scrollY;
+        thresholds().forEach((t, i) => {
+          if (y >= t - 1) id = sections[i].id;
+        });
+      }
+      if (id === active) return;
+      active = id;
+      for (const a of links) {
+        const on = a.dataset.y === id;
+        a.classList.toggle("on", on);
+        if (on) {
+          a.setAttribute("aria-current", "true");
+          // Keep the link visible in the strip without scrolling the page.
+          strip.scrollTo({ left: a.offsetLeft - strip.clientWidth / 2 + a.offsetWidth / 2 });
+        } else a.removeAttribute("aria-current");
+      }
+    };
+
+    let queued = false;
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        update();
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+
+    for (const a of links) {
+      a.addEventListener("click", () => {
+        pinned = a.dataset.y!;
+        update();
+      });
+    }
+    // Any scrolling the user does themselves releases the pin.
+    const release = () => {
+      if (!pinned) return;
+      pinned = null;
+      onScroll();
+    };
+    for (const ev of ["wheel", "touchstart", "keydown"]) window.addEventListener(ev, release, { passive: true });
+
+    update();
+  }
+</script>

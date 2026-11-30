@@ -1,0 +1,90 @@
+{
+  "name": "Rourke Smith",
+  "headline": "Full-Stack Web Developer",
+  "focus": ["React", "TypeScript", "Python"],
+  "location": "Reston, VA",
+  "email": "smithrourke@gmail.com",
+  "links": [
+    { "label": "linkedin.com/in/rourke-smith-a468521b3", "url": "https://www.linkedin.com/in/rourke-smith-a468521b3/" },
+    { "label": "github.com/SherlockRock", "url": "https://github.com/SherlockRock" },
+    { "label": "firstpick.lol", "url": "https://firstpick.lol" }
+  ],
+  "summary": "Full-stack developer with 5 years building React and Django applications for enterprise clients, including Fortune 500 companies, plus a real-time collaborative drafting platform built with AI coding agents.",
+  "experience": [
+    {
+      "title": "Full Stack Web Developer",
+      "org": "Independent Project Analysis (IPA)",
+      "dates": "Dec 2021 – Present",
+      "bullets": [
+        "Launched **CEC**, a capital-project cost and schedule estimation platform used by **dozens of enterprise clients, including Fortune 500 companies**, to validate **hundreds of billions of dollars** in capital projects.",
+        "Implemented research-provided regression models in production Python, then extended CEC with newer model architectures.",
+        "Led a **4-person team** through a ground-up React + Django rewrite of the client data-submission portal behind IPA's analyst assessments, owning task breakdown, code reviews, and stakeholder coordination.",
+        "Migrated two legacy estimation and long-form data-collection apps into a unified React + Django monorepo; championed TanStack Query and Tailwind CSS as team standards.",
+        "Introduced **Grafana observability** across the monorepo's 5 applications and its RabbitMQ/Celery worker pipeline."
+      ]
+    },
+    {
+      "title": "Junior Web Developer",
+      "org": "August Schell",
+      "dates": "Summer 2018",
+      "bullets": [
+        "Built company web pages in Drupal with PHP, JavaScript, and CSS; improved input validation and front-end code."
+      ]
+    },
+    {
+      "title": "Junior Web Developer",
+      "org": "Social & Scientific Systems",
+      "dates": "Summer 2017",
+      "bullets": ["Converted published research papers from HTML to BITS XML for distribution through PubMed."]
+    },
+    {
+      "title": "Research Intern",
+      "org": "National Oceanic and Atmospheric Administration (NOAA)",
+      "dates": "Summer 2016",
+      "bullets": [
+        "Built a program converting SMAP satellite data into polar sea-ice thickness, shown on an interactive map."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "First Pick",
+      "link": { "label": "firstpick.lol", "url": "https://firstpick.lol" },
+      "dates": "2023 – Present",
+      "stack": "TypeScript, SolidJS, TanStack Query, Node.js/Express, Socket.io, PostgreSQL, Rust (napi-rs)",
+      "bullets": [
+        "Built a League of Legends draft-planning platform with real-time draft rooms and a Rust-backed draft assistant.",
+        "Engineered **real-time collaboration** for a shared canvas: live presence and cursors, recovery after reconnects, and server-side handling so simultaneous edits by different users don't overwrite each other.",
+        "Built with an **AI-assisted workflow** (Claude Code, Codex, T3 Code on a self-hosted server): I write the specs and plans, run agents in parallel, and gate every change on review and tests."
+      ]
+    }
+  ],
+  "skills": [
+    { "label": "Languages", "items": "TypeScript, JavaScript, Python, SQL, HTML/CSS" },
+    { "label": "Frontend", "items": "React, SolidJS, TanStack Query, Tailwind CSS, MUI" },
+    { "label": "Backend", "items": "Django, Node.js/Express, Socket.io, PostgreSQL, RabbitMQ, Celery" },
+    { "label": "Tooling", "items": "Git, Linux, Grafana, OpenTelemetry, PostHog, Claude Code, Codex" }
+  ],
+  "education": [
+    {
+      "title": "B.A. Computer Science",
+      "org": "University of Maryland, Baltimore County",
+      "dates": "May 2021",
+      "bullets": []
+    }
+  ],
+  "activities": [
+    {
+      "title": "Eagle Scout & Honor Medal",
+      "org": "Boy Scouts of America",
+      "dates": "2006 – 2017",
+      "bullets": ["Awarded the Honor Medal, given for unusual heroism in saving or attempting to save a life."]
+    },
+    {
+      "title": "Head Coach",
+      "org": "Tier 3 League of Legends teams; Challenger-ranked player",
+      "dates": "2021 – Present",
+      "bullets": []
+    }
+  ]
+}

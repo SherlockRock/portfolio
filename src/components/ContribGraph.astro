@@ -1,0 +1,235 @@
+---
+/**
+ * "Season stats": the last year of public GitHub contributions, drawn in the site's pink → blue
+ * (each week's column takes its slice of the gradient, like the year rail). Data is fetched at
+ * build time; if it isn't available the panel isn't rendered at all.
+ */
+import { getContributions } from "../lib/github";
+
+interface Props {
+  login: string;
+}
+const { login } = Astro.props;
+const data = await getContributions(login);
+
+const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", ...opts });
+const n = (x: number) => x.toLocaleString("en-US");
+
+// Month labels: put one over the first week that starts in a new month.
+const months = data
+  ? data.weeks
+      .map((w, i) => ({ i, m: fmt(w[0].date, { month: "short" }) }))
+      .filter((x, i, all) => i > 0 && x.m !== all[i - 1].m && x.i < data.weeks.length - 2)
+  : [];
+---
+
+{data && (
+  <section class="stats" aria-labelledby="stats-title">
+    <div class="stats-head">
+      <h2 id="stats-title">Season stats</h2>
+      <a class="src" href={`https://github.com/${login}`}>
+        github.com/{login}
+      </a>
+    </div>
+
+    <dl class="nums">
+      <div>
+        <dt>Contributions this season</dt>
+        <dd>{n(data.total)}</dd>
+      </div>
+      <div>
+        <dt>Longest streak</dt>
+        <dd>
+          {data.longestStreak} <small>days</small>
+        </dd>
+      </div>
+      <div>
+        <dt>Active days</dt>
+        <dd>
+          {data.activeDays} <small>of {data.weeks.flat().length}</small>
+        </dd>
+      </div>
+      <div>
+        <dt>Best day</dt>
+        <dd>
+          {data.best.count} <small>on {fmt(data.best.date, { month: "short", day: "numeric" })}</small>
+        </dd>
+      </div>
+    </dl>
+
+    <div
+      class="graph"
+      style={`--weeks: ${data.weeks.length}`}
+      role="img"
+      aria-label={`${n(data.total)} public GitHub contributions in the last year`}
+    >
+      <div class="months" aria-hidden="true">
+        {months.map((m) => (
+          <span style={`grid-column: ${m.i + 1} / span 4`}>{m.m}</span>
+        ))}
+      </div>
+      <div class="cells" aria-hidden="true">
+        {data.weeks.map((w, wi) =>
+          w.map((d) => (
+            <span
+              class={`l${d.level}`}
+              style={`--t: ${Math.round((wi / (data.weeks.length - 1)) * 100)}%; grid-column: ${wi + 1}; grid-row: ${new Date(`${d.date}T00:00:00Z`).getUTCDay() + 1}`}
+              title={`${d.count} contribution${d.count === 1 ? "" : "s"} on ${fmt(d.date, { month: "short", day: "numeric", year: "numeric" })}`}
+            />
+          )),
+        )}
+      </div>
+    </div>
+
+    <div class="legend" aria-hidden="true">
+      Less
+      <span class="l0" />
+      <span class="l1" />
+      <span class="l2" />
+      <span class="l3" />
+      <span class="l4" />
+      More
+    </div>
+  </section>
+)}
+
+<style>
+  .stats {
+    margin: 4px 0 12px;
+    padding: 16px 18px 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+  .stats-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  h2 {
+    margin: 0;
+    font:
+      800 18px "Barlow Condensed",
+      sans-serif;
+    text-transform: uppercase;
+    color: var(--blue);
+    letter-spacing: 0.04em;
+  }
+  .src {
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .src:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .nums {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 32px;
+    margin: 8px 0 14px;
+  }
+  .nums dt {
+    font:
+      600 12px "Barlow Condensed",
+      sans-serif;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .nums dd {
+    margin: 0;
+    font:
+      italic 800 28px/1.1 "Barlow Condensed",
+      sans-serif;
+  }
+  .nums div:first-child dd {
+    background: linear-gradient(90deg, var(--pink), var(--blue));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-right: 0.06em;
+  }
+  .nums small {
+    font:
+      600 13px Inter,
+      sans-serif;
+    font-style: normal;
+    color: var(--muted);
+  }
+
+  /* One column per week; each week takes its slice of the pink → blue gradient (--t). */
+  .graph {
+    --gap: 3px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .months,
+  .cells {
+    display: grid;
+    grid-template-columns: repeat(var(--weeks), minmax(9px, 1fr));
+    column-gap: var(--gap);
+    min-width: calc(var(--weeks) * 9px + (var(--weeks) - 1) * var(--gap));
+  }
+  .months {
+    height: 16px;
+    font:
+      600 11px "Barlow Condensed",
+      sans-serif;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cells {
+    grid-template-rows: repeat(7, auto);
+    row-gap: var(--gap);
+  }
+  .cells span,
+  .legend span {
+    --c: color-mix(in srgb, var(--blue) var(--t, 50%), var(--pink));
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+  .l1 {
+    background: color-mix(in srgb, var(--c) 30%, var(--panel2)) !important;
+  }
+  .l2 {
+    background: color-mix(in srgb, var(--c) 55%, var(--panel2)) !important;
+  }
+  .l3 {
+    background: color-mix(in srgb, var(--c) 80%, var(--panel2)) !important;
+  }
+  .l4 {
+    background: var(--c) !important;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend span {
+    width: 11px;
+  }
+  .legend span:first-of-type {
+    margin-left: 4px;
+  }
+  .legend span:last-of-type {
+    margin-right: 4px;
+  }
+</style>
+
+<script>
+  // On narrow screens the graph scrolls sideways; start it at the most recent weeks.
+  document.querySelectorAll<HTMLElement>(".stats .graph").forEach((g) => (g.scrollLeft = g.scrollWidth));
+</script>
